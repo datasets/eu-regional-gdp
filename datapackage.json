@@ -188,7 +188,7 @@
                   ]
                 },
                 "axis": {
-                  "title": "GDP per person, % of EU average (in purchasing power standards)"
+                  "title": "GDP per person, % of EU average (PPS)"
                 }
               },
               "tooltip": [
