@@ -1,0 +1,231 @@
+{
+  "name": "eu-regional-gdp",
+  "title": "GDP per Person by European Region (NUTS 2) since 2000",
+  "description": "83 of the EU's 244 regions had a GDP per person below 75% of the EU average in 2024, after adjusting for price levels; Bucharest-Ilfov, at 188%, now ranks among the richest, while Romania as a whole has risen from 35% in 2004 to 77%. GDP per person in euros and in purchasing power standards, and as a share of the EU average, for every NUTS 2 region, country and larger region in the EU, Norway and five candidate countries, each year since 2000, from Eurostat. Updated annually.",
+  "keywords": [
+    "GDP",
+    "GDP per capita",
+    "regions",
+    "NUTS 2",
+    "regional inequality",
+    "cohesion",
+    "Europe",
+    "European Union",
+    "Eurostat"
+  ],
+  "licenses": [
+    {
+      "name": "CC-BY-4.0",
+      "path": "https://creativecommons.org/licenses/by/4.0/",
+      "title": "Creative Commons Attribution 4.0. Source: Eurostat (nama_10r_2gdp)."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Eurostat, Gross domestic product (GDP) at current market prices by NUTS 2 region (nama_10r_2gdp)",
+      "path": "https://ec.europa.eu/eurostat/databrowser/view/nama_10r_2gdp/default/table"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "annual",
+    "workflow": ".github/workflows/update.yml",
+    "maxLagDays": 430,
+    "gate": {
+      "resources": {
+        "eu-regional-gdp": {
+          "key": [
+            "geo",
+            "year"
+          ],
+          "minRows": 9000
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "name": "eu-regional-gdp",
+      "path": "data/eu-regional-gdp.csv",
+      "title": "GDP per person by European country and NUTS 1 and NUTS 2 region, each year since 2000",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "geo",
+          "year"
+        ],
+        "fields": [
+          {
+            "name": "geo",
+            "type": "string",
+            "description": "Eurostat geography code: two letters for a country, three characters for a NUTS 1 region, four for a NUTS 2 region; EU27_2020 for the EU."
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "description": "Region or country name as Eurostat gives it, often in the local language."
+          },
+          {
+            "name": "country",
+            "type": "string",
+            "description": "Country the area belongs to (blank for the EU total)."
+          },
+          {
+            "name": "level",
+            "type": "string",
+            "description": "aggregate (the EU), country, nuts1 or nuts2."
+          },
+          {
+            "name": "year",
+            "type": "year",
+            "description": "Year."
+          },
+          {
+            "name": "gdp_per_person_eur",
+            "type": "number",
+            "description": "GDP at current market prices per inhabitant. Euros."
+          },
+          {
+            "name": "gdp_per_person_pps",
+            "type": "number",
+            "description": "GDP per inhabitant in purchasing power standards (PPS, EU27 from 2020), a common currency that removes differences in price levels between countries."
+          },
+          {
+            "name": "gdp_per_person_pps_eu_pct",
+            "type": "number",
+            "description": "GDP per inhabitant in PPS as a percentage of the EU27 average. Per cent."
+          },
+          {
+            "name": "flags",
+            "type": "string",
+            "description": "Eurostat flags on any of the values: b break in series, e estimated, p provisional; blank if none."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "regions",
+      "title": "A third of the EU's regions have under three-quarters of the EU's average output per person",
+      "description": "GDP per person in purchasing power standards as a percentage of the EU average, each EU NUTS 2 region, latest year (2024 at publication, mostly provisional), grouped by country; the line marks 75%, the threshold for the EU's less developed regions (Eurostat, nama_10r_2gdp).",
+      "resources": [
+        "eu-regional-gdp"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 560,
+        "transform": [
+          {
+            "filter": "datum.level == 'nuts2' && datum.gdp_per_person_pps_eu_pct !== '' && indexof([\"AT\", \"BE\", \"BG\", \"HR\", \"CY\", \"CZ\", \"DK\", \"EE\", \"FI\", \"FR\", \"DE\", \"EL\", \"HU\", \"IE\", \"IT\", \"LV\", \"LT\", \"LU\", \"MT\", \"NL\", \"PL\", \"PT\", \"RO\", \"SK\", \"SI\", \"ES\", \"SE\"], substring(datum.geo,0,2)) >= 0"
+          },
+          {
+            "calculate": "toNumber(datum.year)",
+            "as": "yr"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "yr",
+                "as": "latest"
+              }
+            ]
+          },
+          {
+            "filter": "datum.yr == datum.latest"
+          },
+          {
+            "calculate": "toNumber(datum.gdp_per_person_pps_eu_pct)",
+            "as": "pct"
+          }
+        ],
+        "layer": [
+          {
+            "mark": {
+              "type": "tick",
+              "thickness": 2,
+              "color": "#111827"
+            },
+            "encoding": {
+              "y": {
+                "field": "country",
+                "type": "nominal",
+                "sort": {
+                  "field": "pct",
+                  "op": "median",
+                  "order": "descending"
+                },
+                "axis": {
+                  "title": null
+                }
+              },
+              "x": {
+                "field": "pct",
+                "type": "quantitative",
+                "scale": {
+                  "domain": [
+                    0,
+                    280
+                  ]
+                },
+                "axis": {
+                  "title": "GDP per person, % of EU average (in purchasing power standards)"
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "name",
+                  "title": "Region"
+                },
+                {
+                  "field": "country",
+                  "title": "Country"
+                },
+                {
+                  "field": "pct",
+                  "type": "quantitative",
+                  "title": "% of EU average"
+                },
+                {
+                  "field": "yr",
+                  "type": "quantitative",
+                  "format": "d",
+                  "title": "Year"
+                }
+              ]
+            }
+          },
+          {
+            "mark": {
+              "type": "rule",
+              "color": "#9ca3af",
+              "strokeDash": [
+                4,
+                3
+              ]
+            },
+            "transform": [
+              {
+                "aggregate": [
+                  {
+                    "op": "count",
+                    "as": "n"
+                  }
+                ]
+              }
+            ],
+            "encoding": {
+              "x": {
+                "datum": 75
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
