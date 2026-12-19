@@ -129,8 +129,23 @@
           {
             "joinaggregate": [
               {
+                "op": "count",
+                "as": "n_year"
+              }
+            ],
+            "groupby": [
+              "yr"
+            ]
+          },
+          {
+            "calculate": "datum.n_year >= 200 ? datum.yr : null",
+            "as": "full_yr"
+          },
+          {
+            "joinaggregate": [
+              {
                 "op": "max",
-                "field": "yr",
+                "field": "full_yr",
                 "as": "latest"
               }
             ]
